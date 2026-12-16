@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KainTayo! | Order & Gastos Tracker</title>
+    <style>
+        :root {
+            --brand: #e11d48;
+            --brand-dark: #be123c;
+            --gold: #f59e0b;
+            --gold-light: #fef3c7;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --green: #059669;
+            --green-light: #d1fae5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ================= AUTH GATE (FRONT SCREEN) ================= */
+        #auth-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top right, #ffe4e6 0%, #f8fafc 45%, #fef3c7 100%);
+        }
+
+        .auth-wrapper {
+            background: var(--card);
+            width: 100%;
+            max-width: 440px;
+            border-radius: 20px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.12);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .auth-logo span {
+            font-size: 2.6rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .auth-logo h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text);
+        }
+
+        .auth-logo p {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .auth-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .switch-btn {
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--muted);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .switch-btn.active {
+            background: var(--card);
+            color: var(--text);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+            background: #f8fafc;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--brand);
+            background: var(--card);
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 11px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: var(--brand-dark);
+            transform: translateY(-1px);
+        }
+
+        .guest-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.84rem;
+            color: var(--muted);
+            background: none;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .guest-link:hover { color: var(--text); }
+
+        /* ================= MAIN APP (HIDDEN AT FIRST) ================= */
+        #main-app {
+            display: none;
+            padding-bottom: 60px;
+        }
+
+        nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-brand h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--brand);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pill-wallet {
+            background: var(--green-light);
+            color: var(--green);
+            padding: 6px 12px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .btn-outline {
+            padding: 7px 13px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text);
+            transition: 0.2s;
+        }
+
+        .btn-outline:hover { background: #f1f5f9; }
+
+        .btn-logout {
+            padding: 7px 13px;
+            border: none;
+            background: #fee2e2;
+            color: var(--brand);
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 24px auto;
+            padding: 0 18px;
+        }
+
+        /* Subscription Cards */
+        .plan-banner {
+            margin-bottom: 26px;
+        }
+
+        .plan-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #334155;
+        }
+
+        .plan-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .plan-card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .plan-card:hover { transform: translateY(-2px); }
+
+        .plan-card.selected-basic {
+            border-color: var(--brand);
+            background: #fff1f2;
+        }
+
+        .plan-card.selected-premium {
+            border-color: var(--gold);
+            background: #fffbeb;
+        }
+
+        .plan-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 99px;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .tag-basic { background: var(--brand); color: white; }
+        .tag-premium { background: var(--gold); color: #78350f; }
+
+        .plan-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        .plan-perks {
+            list-style: none;
+            font-size: 0.84rem;
+            color: #475569;
+        }
+
+        .plan-perks li { margin-bottom: 4px; }
+
+        /* Workspace Grid */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1.9fr 1.1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .workspace, .plan-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Filter & Search */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .cat-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            padding: 8px 15px;
+            border-radius: 99px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .cat-btn.active {
+            background: var(--text);
+            color: white;
+            border-color: var(--text);
+        }
+
+        .search-bar {
+            padding: 9px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 99px;
+            font-size: 0.85rem;
+            background: var(--card);
+            min-width: 210px;
+            outline: none;
+        }
+
+        .search-bar:focus { border-color: var(--brand); }
+
+        /* Menu Cards */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 14px;
+        }
+
+        .food-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.2s;
+        }
+
+        .food-card:hover {
+            box-shadow: 0 10px 20px -10px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .food-icon {
+            font-size: 2.6rem;
+            text-align: center;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px 0;
+            margin-bottom: 10px;
+        }
+
+        .food-cat {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .food-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            margin: 3px 0 8px;
+            line-height: 1.3;
+        }
+
+        .price-wrap { margin-bottom: 12px; }
+        .p-normal { font-size: 1.05rem; font-weight: 800; }
+        .p-old { text-decoration: line-through; color: var(--muted); font-size: 0.82rem; margin-right: 6px; }
+        .p-disc { font-size: 1.08rem; font-weight: 800; color: var(--green); }
+
+        .btn-add {
+            width: 100%;
+            padding: 9px;
+            border: none;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn-add:hover {
+            background: var(--brand);
+            color: white;
+        }
+
+        /* Cart / Expense Tracker */
+        .cart-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            position: sticky;
+            top: 80px;
+            box-shadow: 0 10px 25px -10px rgba(0,0,0,0.06);
+        }
+
+        .cart-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 14px;
+        }
+
+        .badge-status {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        .cart-items {
+            max-height: 260px;
+            overflow-y: auto;
+            margin-bottom: 14px;
+        }
+
+        .cart-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 0.88rem;
+        }
+
+        .qty-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .qty-box button {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .qty-box button:hover { background: #e2e8f0; }
+
+        .calc-panel {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 0.88rem;
+        }
+
+        .calc-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .calc-grand {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border-top: 1.5px solid var(--border);
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+
+        .cb-banner {
+            background: var(--green-light);
+            color: #065f46;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .cart-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .btn-trash {
+            padding: 12px 14px;
+            border: none;
+            border-radius: 11px;
+            background: #fee2e2;
+            color: var(--brand);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-checkout {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 11px;
+            background: var(--green);
+            color: white;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .btn-checkout:disabled, .btn-trash:disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: var(--text);
+            color: white;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            display: none;
+            z-index: 3000;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Modals */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(3px);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 1500;
+        }
+
+        .modal-card {
+            background: var(--card);
+            width: 100%;
+            max-width: 440px;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+
+        /* Receipt Style */
+        .receipt-sheet {
+            background: #ffffff;
+            width: 100%;
+            max-width: 370px;
+            padding: 26px 22px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+        }
+
+        .rec-head {
+            text-align: center;
+            border-bottom: 2px dashed #334155;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+
+        .rec-body {
+            border-bottom: 2px dashed #334155;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            font-size: 0.84rem;
+        }
+
+        .rec-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .rec-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .rec-btns button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-family: sans-serif;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            .receipt-sheet, .receipt-sheet * { visibility: visible; }
+            .receipt-sheet { position: absolute; left: 0; top: 0; box-shadow: none; }
+            .rec-btns { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== 1. SIGN UP / LOG IN SCREEN (UNANG LALABAS) ==================== -->
+<div id="auth-screen">
+    <div class="auth-wrapper">
+        <div class="auth-logo">
+            <span>🛍️</span>
+            <h1>KainTayo! Cart</h1>
+            <p>Mag-sign up o log in muna bago makita ang menu at tracker</p>
+        </div>
+
+        <div class="auth-switch">
+            <button class="switch-btn active" id="btn-show-signup" onclick="toggleAuthMode('signup')">Sign Up</button>
+            <button class="switch-btn" id="btn-show-login" onclick="toggleAuthMode('login')">Log In</button>
+        </div>
+
+        <!-- SIGN UP FORM -->
+        <form id="form-signup" onsubmit="registerUser(event)">
+            <div class="input-group">
+                <label>Pangalan mo</label>
+                <input type="text" id="reg-name" required placeholder="hal. Juan Dela Cruz">
+            </div>
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="reg-email" required placeholder="juan@gmail.com">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="reg-pass" required placeholder="Gumawa ng password">
+            </div>
+            <div class="input-group">
+                <label>Piliin ang Membership Plan</label>
+                <select id="reg-tier">
+                    <option value="basic">Basic (Free) - Prioritized Processing</option>
+                    <option value="premium">Premium VIP - Less 30% OFF + 2% Cashback</option>
+                </select>
+            </div>
+            <button type="submit" class="primary-btn">Gawa na ng Account &rarr;</button>
+        </form>
+
+        <!-- LOG IN FORM -->
+        <form id="form-login" onsubmit="loginUser(event)" style="display:none;">
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="log-email" required placeholder="juan@gmail.com">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="log-pass" required placeholder="Ilagay ang password">
+            </div>
+            <button type="submit" class="primary-btn">Pasok na &rarr;</button>
+        </form>
+
+        <button class="guest-link" onclick="enterAsGuest()">Ituloy muna bilang Guest</button>
+    </div>
+</div>
+
+<!-- ==================== 2. MAIN INTERFACE (LALABAS PAGKA-LOGIN) ==================== -->
+<div id="main-app">
+    <nav>
+        <div class="nav-brand">
+            <h2>🛍️ KainTayo! Cart</h2>
+        </div>
+        <div class="nav-right">
+            <span id="nav-wallet" class="pill-wallet" style="display:none;">💰 Cashback: ₱0.00</span>
+            <button id="nav-history" class="btn-outline" style="display:none;" onclick="openHistory()">📜 Resibo (<span id="hist-total">0</span>)</button>
+            <span id="nav-user" style="font-size:0.85rem; font-weight:700;"></span>
+            <button class="btn-logout" onclick="logoutUser()">Log Out</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- SUBSCRIPTION COMPARISON -->
+        <section class="plan-banner">
+            <div class="plan-title">Piliin o i-switch ang plan mo anytime:</div>
+            <div class="plan-grid">
+                <div class="plan-card selected-basic" id="box-basic" onclick="changePlan('basic')">
+                    <span class="plan-tag tag-basic">BASIC PLAN (FREE)</span>
+                    <h3>Prioritized Order Processing</h3>
+                    <ul class="plan-perks">
+                        <li>⚡ <strong>Prioritized</strong> agad ang mga napiling order mo</li>
+                        <li>📊 Real-time bilang at computation ng gastos</li>
+                        <li>🧾 Instant digital e-receipt pagka-checkout</li>
+                    </ul>
+                </div>
+
+                <div class="plan-card" id="box-premium" onclick="changePlan('premium')">
+                    <span class="plan-tag tag-premium">👑 PREMIUM VIP</span>
+                    <h3>30% Discount + 2% Cashback</h3>
+                    <ul class="plan-perks">
+                        <li>🏷️ <strong>Less 30% OFF</strong> sa bawat item na i-add to cart</li>
+                        <li>💸 <strong>2% Cashback</strong> sa kabuuang total pagka-checkout</li>
+                        <li>⚡ VIP Express Priority + Detailed E-Receipt</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- MENU & ORDER TRACKER -->
+        <div class="workspace">
+            <div>
+                <div class="toolbar">
+                    <div class="cat-pills">
+                        <button class="cat-btn active" onclick="setCategory('all', this)">Lahat</button>
+                        <button class="cat-btn" onclick="setCategory('Fast Food', this)">🍔 Fast Food</button>
+                        <button class="cat-btn" onclick="setCategory('Filipino Food', this)">🍲 Filipino Food</button>
+                        <button class="cat-btn" onclick="setCategory('Grocery', this)">🧺 Grocery</button>
+                    </div>
+                    <input type="text" class="search-bar" id="search-input" placeholder="🔍 Hanap pagkain o grocery..." oninput="drawMenu()">
+                </div>
+
+                <div class="items-grid" id="menu-grid"></div>
+            </div>
+
+            <!-- EXPENSE TRACKER & CART -->
+            <aside class="cart-box">
+                <div class="cart-top">
+                    <h3>🧾 Gastos Tracker</h3>
+                    <span class="badge-status tag-basic" id="plan-badge">BASIC: PRIORITIZED</span>
+                </div>
+
+                <div class="cart-items" id="cart-list">
+                    <p style="color: var(--muted); text-align:center; padding: 35px 0; font-size:0.88rem;">Wala ka pang napipiling item.</p>
+                </div>
+
+                <div class="calc-panel">
+                    <div class="calc-line">
+                        <span>Bilang ng Items:</span>
+                        <strong id="stat-qty">0</strong>
+                    </div>
+                    <div class="calc-line">
+                        <span>Regular Subtotal:</span>
+                        <span id="stat-sub">₱0.00</span>
+                    </div>
+                    <div class="calc-line" id="row-disc" style="display:none; color: var(--green);">
+                        <span>Premium Less (30%):</span>
+                        <strong id="stat-disc">-₱0.00</strong>
+                    </div>
+                    <div class="calc-grand">
+                        <span>Total Gastos:</span>
+                        <span id="stat-total">₱0.00</span>
+                    </div>
+                    <div class="cb-banner" id="box-cb" style="display:none;">
+                        🎉 May <span id="stat-cb">₱0.00</span> (2% Cashback) ka pagka-checkout!
+                    </div>
+                </div>
+
+                <div class="cart-btns">
+                    <button class="btn-trash" id="btn-clear" disabled onclick="emptyCart()" title="Burahin lahat">🗑️</button>
+                    <button class="btn-checkout" id="btn-checkout" disabled onclick="createReceipt()">Check Out & E-Receipt</button>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="modal-bg" id="modal-history">
+    <div class="modal-card">
+        <h3 style="margin-bottom: 12px;">📜 Mga Nakaraang E-Receipt</h3>
+        <div id="history-container" style="max-height: 300px; overflow-y: auto; font-size: 0.85rem;"></div>
+        <button class="primary-btn" style="margin-top: 14px; background: var(--text);" onclick="document.getElementById('modal-history').style.display='none'">Isara</button>
+    </div>
+</div>
+
+<!-- E-RECEIPT MODAL -->
+<div class="modal-bg" id="modal-receipt">
+    <div class="receipt-sheet">
+        <div class="rec-head">
+            <h3>KAINTAYO! CART</h3>
+            <p style="font-size:0.75rem;">OFFICIAL DIGITAL E-RECEIPT</p>
+            <p id="r-ref" style="font-size:0.75rem; font-weight:bold; margin-top:4px;"></p>
+            <p id="r-date" style="font-size:0.74rem;"></p>
+            <p id="r-user" style="font-size:0.75rem; margin-top:4px;"></p>
+            <p id="r-plan" style="font-size:0.74rem; font-weight:bold;"></p>
+        </div>
+
+        <div class="rec-body" id="r-items"></div>
+
+        <div style="font-size:0.86rem;">
+            <div class="rec-row">
+                <span>SUBTOTAL:</span>
+                <span id="r-sub">₱0.00</span>
+            </div>
+            <div class="rec-row" id="r-disc-row" style="display:none;">
+                <span>PREMIUM LESS (30%):</span>
+                <span id="r-disc">-₱0.00</span>
+            </div>
+            <div class="rec-row" style="font-weight:bold; font-size:1rem; border-top:1px solid #334155; padding-top:6px; margin-top:6px;">
+                <span>TOTAL GASTOS:</span>
+                <span id="r-total">₱0.00</span>
+            </div>
+            <div class="rec-row" id="r-cb-row" style="display:none; font-weight:bold; margin-top:6px;">
+                <span>2% CASHBACK EARNED:</span>
+                <span id="r-cb">₱0.00</span>
+            </div>
+        </div>
+
+        <p style="text-align:center; font-size:0.75rem; margin-top:16px;">Salamat sa pag-order!</p>
+
+        <div class="rec-btns">
+            <button style="background: var(--text); color:white;" onclick="window.print()">🖨️ Print</button>
+            <button style="background: var(--green); color:white;" onclick="resetForNewOrder()">✅ Bagong Order</button>
+            <button style="background: #e2e8f0; color: var(--text);" onclick="document.getElementById('modal-receipt').style.display='none'">Isara</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast">Message</div>
+
+<script>
+    const catalog = [
+        { id: 1, name: "1-pc Chickenjoy w/ Rice", cat: "Fast Food", price: 99, icon: "🍗" },
+        { id: 2, name: "Cheesy Yumburger Meal", cat: "Fast Food", price: 115, icon: "🍔" },
+        { id: 3, name: "Jolly Spaghetti Pan", cat: "Fast Food", price: 235, icon: "🍝" },
+        { id: 4, name: "Large Crispy Fries", cat: "Fast Food", price: 75, icon: "🍟" },
+        { id: 5, name: "Sizzling Pork Sisig", cat: "Filipino Food", price: 145, icon: "🍳" },
+        { id: 6, name: "Chicken Pork Adobo", cat: "Filipino Food", price: 130, icon: "🍲" },
+        { id: 7, name: "Sinigang na Baboy", cat: "Filipino Food", price: 160, icon: "🥣" },
+        { id: 8, name: "Special Halo-Halo", cat: "Filipino Food", price: 95, icon: "🍧" },
+        { id: 9, name: "Jasmine Rice (5kg)", cat: "Grocery", price: 290, icon: "🌾" },
+        { id: 10, name: "Cooking Oil (1 Liter)", cat: "Grocery", price: 110, icon: "🍾" },
+        { id: 11, name: "Fresh Eggs (1 Dozen)", cat: "Grocery", price: 105, icon: "🥚" },
+        { id: 12, name: "3-in-1 Coffee Pack (10s)", cat: "Grocery", price: 125, icon: "☕" }
+    ];
+
+    let activeTier = 'basic';
+    let activeCat = 'all';
+    let basket = [];
+    let user = JSON.parse(localStorage.getItem('kt_user')) || null;
+
+    function peso(n) {
+        return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function notify(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    // --- AUTH LOGIC ---
+    function toggleAuthMode(mode) {
+        document.getElementById('btn-show-signup').classList.toggle('active', mode === 'signup');
+        document.getElementById('btn-show-login').classList.toggle('active', mode === 'login');
+        document.getElementById('form-signup').style.display = mode === 'signup' ? 'block' : 'none';
+        document.getElementById('form-login').style.display = mode === 'login' ? 'block' : 'none';
+    }
+
+    function registerUser(e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim().toLowerCase();
+        const pass = document.getElementById('reg-pass').value;
+        const tier = document.getElementById('reg-tier').value;
+
+        let db = JSON.parse(localStorage.getItem('kt_users_db')) || [];
+        if (db.some(u => u.email === email)) {
+            alert("May account na 'tong email na 'to. Mag-Log In ka na lang!");
+            toggleAuthMode('login');
+            return;
+        }
+
+        const newAcc = { name, email, pass, tier, wallet: 0, receipts: [] };
+        db.push(newAcc);
+        localStorage.setItem('kt_users_db', JSON.stringify(db));
+
+        user = newAcc;
+        localStorage.setItem('kt_user', JSON.stringify(user));
+        launchApp();
+        notify(`Welcome, ${name}!`);
+    }
+
+    function loginUser(e) {
+        e.preventDefault();
+        const email = document.getElementById('log-email').value.trim().toLowerCase();
+        const pass = document.getElementById('log-pass').value;
+
+        let db = JSON.parse(localStorage.getItem('kt_users_db')) || [];
+        const match = db.find(u => u.email === email && u.pass === pass);
+
+        if (!match) {
+            alert("Mali ang email o password. Check mo ulit or mag-Sign Up ka muna.");
+            return;
+        }
+
+        user = match;
+        localStorage.setItem('kt_user', JSON.stringify(user));
+        launchApp();
+        notify(`Welcome back, ${user.name}!`);
+    }
+
+    function enterAsGuest() {
+        user = { name: "Guest", isGuest: true, tier: "basic", wallet: 0, receipts: [] };
+        launchApp();
+        notify("Naka-Guest mode ka muna.");
+    }
+
+    function logoutUser() {
+        user = null;
+        basket = [];
+        localStorage.removeItem('kt_user');
+        document.getElementById('main-app').style.display = 'none';
+        document.getElementById('auth-screen').style.display = 'flex';
+        notify("Naka-log out ka na.");
+    }
+
+    function syncUser() {
+        if (!user || user.isGuest) return;
+        localStorage.setItem('kt_user', JSON.stringify(user));
+        let db = JSON.parse(localStorage.getItem('kt_users_db')) || [];
+        const i = db.findIndex(u => u.email === user.email);
+        if (i !== -1) {
+            db[i] = user;
+            localStorage.setItem('kt_users_db', JSON.stringify(db));
+        }
+    }
+
+    function launchApp() {
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('main-app').style.display = 'block';
+
+        document.getElementById('nav-user').innerText = `👤 ${user.name}`;
+        if (!user.isGuest) {
+            document.getElementById('nav-wallet').style.display = 'inline-block';
+            document.getElementById('nav-history').style.display = 'inline-block';
+            refreshHeaderStats();
+        } else {
+            document.getElementById('nav-wallet').style.display = 'none';
+            document.getElementById('nav-history').style.display = 'none';
+        }
+
+        changePlan(user.tier || 'basic');
+    }
+
+    function refreshHeaderStats() {
+        if (!user || user.isGuest) return;
+        document.getElementById('nav-wallet').innerText = `💰 Cashback: ${peso(user.wallet || 0)}`;
+        document.getElementById('hist-total').innerText = (user.receipts || []).length;
+    }
+
+    // --- PLAN & MENU ---
+    function changePlan(tier) {
+        activeTier = tier;
+        const bBox = document.getElementById('box-basic');
+        const pBox = document.getElementById('box-premium');
+        const badge = document.getElementById('plan-badge');
+
+        if (tier === 'basic') {
+            bBox.classList.add('selected-basic');
+            pBox.classList.remove('selected-premium');
+            badge.className = 'badge-status tag-basic';
+            badge.innerText = 'BASIC: PRIORITIZED';
+        } else {
+            pBox.classList.add('selected-premium');
+            bBox.classList.remove('selected-basic');
+            badge.className = 'badge-status tag-premium';
+            badge.innerText = '👑 PREMIUM: 30% OFF + 2% CB';
+        }
+
+        if (user) {
+            user.tier = tier;
+            syncUser();
+        }
+
+        drawMenu();
+        refreshCart();
+    }
+
+    function setCategory(cat, el) {
+        activeCat = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        drawMenu();
+    }
+
+    function drawMenu() {
+        const grid = document.getElementById('menu-grid');
+        const q = document.getElementById('search-input').value.toLowerCase();
+        grid.innerHTML = '';
+
+        const list = catalog.filter(item => {
+            const okCat = activeCat === 'all' || item.cat === activeCat;
+            const okSearch = item.name.toLowerCase().includes(q);
+            return okCat && okSearch;
+        });
+
+        if (list.length === 0) {
+            grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:25px;">Walang nahanap na item.</p>`;
+            return;
+        }
+
+        list.forEach(item => {
+            const lessPrice = item.price * 0.70;
+            const priceTag = activeTier === 'premium'
+                ? `<span class="p-old">${peso(item.price)}</span><span class="p-disc">${peso(lessPrice)}</span>`
+                : `<span class="p-normal">${peso(item.price)}</span>`;
+
+            grid.innerHTML += `
+                <div class="food-card">
+                    <div>
+                        <div class="food-icon">${item.icon}</div>
+                        <div class="food-cat">${item.cat}</div>
+                        <div class="food-title">${item.name}</div>
+                    </div>
+                    <div>
+                        <div class="price-wrap">${priceTag}</div>
+                        <button class="btn-add" onclick="addItem(${item.id})">+ Add to Cart</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // --- CART & TRACKER ---
+    function addItem(id) {
+        const found = basket.find(x => x.id === id);
+        if (found) {
+            found.qty++;
+        } else {
+            const prod = catalog.find(x => x.id === id);
+            basket.push({ ...prod, qty: 1 });
+        }
+        refreshCart();
+        notify("Na-add na sa cart!");
+    }
+
+    function updateQty(id, step) {
+        const found = basket.find(x => x.id === id);
+        if (!found) return;
+        found.qty += step;
+        if (found.qty <= 0) {
+            basket = basket.filter(x => x.id !== id);
+        }
+        refreshCart();
+    }
+
+    function emptyCart() {
+        basket = [];
+        refreshCart();
+        notify("Na-clear na ang cart.");
+    }
+
+    function refreshCart() {
+        const list = document.getElementById('cart-list');
+        const btnOut = document.getElementById('btn-checkout');
+        const btnClr = document.getElementById('btn-clear');
+
+        if (basket.length === 0) {
+            list.innerHTML = `<p style="color: var(--muted); text-align:center; padding: 35px 0; font-size:0.88rem;">Wala ka pang napipiling item.</p>`;
+            btnOut.disabled = true;
+            btnClr.disabled = true;
+        } else {
+            list.innerHTML = '';
+            btnOut.disabled = false;
+            btnClr.disabled = false;
+
+            basket.forEach(item => {
+                const each = activeTier === 'premium' ? item.price * 0.70 : item.price;
+                list.innerHTML += `
+                    <div class="cart-row">
+                        <div>
+                            <strong>${item.name}</strong><br>
+                            <small style="color:var(--muted);">${peso(each)} isa</small>
+                        </div>
+                        <div class="qty-box">
+                            <button onclick="updateQty(${item.id}, -1)">-</button>
+                            <span style="font-weight:700; min-width:18px; text-align:center;">${item.qty}</span>
+                            <button onclick="updateQty(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        const totalQty = basket.reduce((a, b) => a + b.qty, 0);
+        const sub = basket.reduce((a, b) => a + (b.price * b.qty), 0);
+        const disc = activeTier === 'premium' ? sub * 0.30 : 0;
+        const grand = sub - disc;
+        const cb = activeTier === 'premium' ? grand * 0.02 : 0;
+
+        document.getElementById('stat-qty').innerText = totalQty;
+        document.getElementById('stat-sub').innerText = peso(sub);
+        document.getElementById('stat-total').innerText = peso(grand);
+
+        const rowDisc = document.getElementById('row-disc');
+        const boxCb = document.getElementById('box-cb');
+
+        if (activeTier === 'premium' && totalQty > 0) {
+            rowDisc.style.display = 'flex';
+            document.getElementById('stat-disc').innerText = '-' + peso(disc);
+            boxCb.style.display = 'block';
+            document.getElementById('stat-cb').innerText = peso(cb);
+        } else {
+            rowDisc.style.display = 'none';
+            boxCb.style.display = 'none';
+        }
+    }
+
+    // --- RECEIPT & HISTORY ---
+    function createReceipt() {
+        if (basket.length === 0) return;
+
+        const now = new Date().toLocaleString('en-PH');
+        const ref = "KT-" + Math.floor(100000 + Math.random() * 900000);
+
+        document.getElementById('r-ref').innerText = "REF NO: " + ref;
+        document.getElementById('r-date').innerText = now;
+        document.getElementById('r-user').innerText = "CUSTOMER: " + user.name.toUpperCase();
+        document.getElementById('r-plan').innerText = activeTier === 'premium'
+            ? "PLAN: PREMIUM VIP (30% LESS + 2% CB)"
+            : "PLAN: BASIC (PRIORITIZED ORDER)";
+
+        const rItems = document.getElementById('r-items');
+        rItems.innerHTML = '';
+
+        let sub = 0;
+        let shortList = [];
+
+        basket.forEach(item => {
+            const lineTotal = item.price * item.qty;
+            sub += lineTotal;
+            shortList.push(`${item.qty}x ${item.name}`);
+            rItems.innerHTML += `
+                <div class="rec-row">
+                    <span>${item.qty}x ${item.name}</span>
+                    <span>${peso(lineTotal)}</span>
+                </div>
+            `;
+        });
+
+        const disc = activeTier === 'premium' ? sub * 0.30 : 0;
+        const grand = sub - disc;
+        const cb = activeTier === 'premium' ? grand * 0.02 : 0;
+
+        document.getElementById('r-sub').innerText = peso(sub);
+        document.getElementById('r-total').innerText = peso(grand);
+
+        if (activeTier === 'premium') {
+            document.getElementById('r-disc-row').style.display = 'flex';
+            document.getElementById('r-disc').innerText = '-' + peso(disc);
+            document.getElementById('r-cb-row').style.display = 'flex';
+            document.getElementById('r-cb').innerText = peso(cb);
+        } else {
+            document.getElementById('r-disc-row').style.display = 'none';
+            document.getElementById('r-cb-row').style.display = 'none';
+        }
+
+        if (!user.isGuest) {
+            user.wallet = (user.wallet || 0) + cb;
+            user.receipts = user.receipts || [];
+            user.receipts.push({
+                ref,
+                date: now,
+                tier: activeTier,
+                total: grand,
+                items: shortList.join(', ')
+            });
+            syncUser();
+            refreshHeaderStats();
+        }
+
+        document.getElementById('modal-receipt').style.display = 'flex';
+    }
+
+    function resetForNewOrder() {
+        basket = [];
+        refreshCart();
+        document.getElementById('modal-receipt').style.display = 'none';
+        notify("Pwede ka na ulit pumili ng bagong order!");
+    }
+
+    function openHistory() {
+        const box = document.getElementById('history-container');
+        const list = user.receipts || [];
+
+        if (list.length === 0) {
+            box.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">Wala pang naka-save na resibo.</p>`;
+        } else {
+            box.innerHTML = list.slice().reverse().map(r => `
+                <div style="border:1px solid var(--border); padding:12px; border-radius:10px; margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; font-weight:700;">
+                        <span>${r.ref}</span>
+                        <span style="color:var(--green);">${peso(r.total)}</span>
+                    </div>
+                    <div style="font-size:0.75rem; color:var(--muted); margin:2px 0 5px;">${r.date} • ${r.tier.toUpperCase()}</div>
+                    <div style="font-size:0.82rem;">${r.items}</div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('modal-history').style.display = 'flex';
+    }
+
+    // Auto-login if session exists
+    if (user) {
+        launchApp();
+    }
+</script>
+
+</body>
+</html>
